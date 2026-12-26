@@ -5,6 +5,7 @@ import { config } from "./config.js";
 import { isDatabaseConnected } from "./db/connect.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { authRouter } from "./routes/auth.js";
+import { documentsRouter } from "./routes/documents.js";
 
 /** The API without a port or database, so tests can use it directly. */
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
     res.status(connected ? 200 : 503).json({ status: connected ? "ok" : "database unavailable" });
   });
   app.use("/api/auth", authRouter);
+  app.use("/api/documents", documentsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
