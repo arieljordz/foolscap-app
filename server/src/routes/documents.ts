@@ -2,6 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { MAX_CONTENT_LENGTH, MAX_TITLE_LENGTH } from "../limits.js";
 import { currentUserId, requireUser } from "../middleware/auth.js";
+import { ApiError } from "../middleware/errors.js";
+import { uploadFile } from "../middleware/upload.js";
 import {
   createDocument,
   deleteDocument,
@@ -12,6 +14,7 @@ import {
   shareDocument,
   unshareDocument,
 } from "../services/documents.js";
+import { importFile } from "../services/import-file.js";
 
 const title = z
   .string("The title must be text.")
@@ -40,6 +43,13 @@ documentsRouter.get("/", async (_req, res) => {
 
 documentsRouter.post("/", async (req, res) => {
   const input = createSchema.parse(req.body ?? {});
+  res.status(201).json(await createDocument(currentUserId(res), input));
+});
+
+/** Turns an uploaded file into a new document. */
+documentsRouter.post("/import", uploadFile, async (req, res) => {
+  if (!req.file) throw new ApiError(400, "Choose a file to import.");
+  const input = await importFile(req.file.originalname, req.file.buffer);
   res.status(201).json(await createDocument(currentUserId(res), input));
 });
 

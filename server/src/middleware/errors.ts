@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { MulterError } from "multer";
 import { ZodError } from "zod";
 
 /** An expected failure whose message is safe to show to the user. */
@@ -26,6 +27,11 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
 function describe(error: unknown): { status: number; message: string } {
   if (error instanceof ApiError) return error;
   if (error instanceof ZodError) return { status: 400, message: error.issues[0].message };
+  if (error instanceof MulterError) {
+    return error.code === "LIMIT_FILE_SIZE"
+      ? { status: 413, message: "That file is larger than 2 MB." }
+      : { status: 400, message: "Choose one file to import." };
+  }
   switch ((error as { type?: string } | null)?.type) {
     case "entity.parse.failed":
       return { status: 400, message: "The request body must be valid JSON." };

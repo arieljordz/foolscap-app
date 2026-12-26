@@ -31,6 +31,8 @@ export async function as(userId: string) {
       send("patch", `/${id}`, { content, baseVersion }),
     remove: (id: string) => send("delete", `/${id}`),
     share: (id: string, email: string, role: string) => send("put", `/${id}/shares`, { email, role }),
+    upload: (name: string, data: Buffer) =>
+      request(app).post("/api/documents/import").set(headers).attach("file", data, name),
     unshare: (id: string, person: string) => send("delete", `/${id}/shares/${person}`),
   };
 }
